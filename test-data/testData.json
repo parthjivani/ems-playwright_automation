@@ -1,0 +1,35 @@
+{
+  "page": {
+    "title": "Sign in - EMS"
+  },
+  "messages": {
+    "emailRequired": "Enter your email address",
+    "passwordRequired": "Enter your password",
+    "invalidCredentials": "Invalid email or password"
+  },
+  "incompleteForms": [
+    { "name": "both fields blank", "email": "", "password": "", "errors": ["email", "password"] },
+    { "name": "blank password", "email": "qa.nobody@example.com", "password": "", "errors": ["password"] },
+    { "name": "blank email", "email": "", "password": "not-a-real-password", "errors": ["email"] }
+  ],
+  "rejectedLogins": [
+    { "name": "an account that does not exist", "email": "qa.nobody@example.com", "password": "not-a-real-password" },
+    { "name": "a malformed email address", "email": "not-an-email", "password": "not-a-real-password" }
+  ],
+  "protectedRoute": "/employees",
+  "titles": { "companies": "Companies - EMS" },
+  "companyColumns": ["Name", "Email", "Status", "Added"],
+  "unmatchedSearch": "zzz-no-such-company-zzz",
+  "addCompanyErrors": {
+    "companyName": "Company name is required",
+    "companyEmail": "Company email is required",
+    "address": "Address is required",
+    "adminEmail": "Administrator login email is required",
+    "temporaryPassword": "Temporary password is required"
+  },
+  "changePasswordErrors": {
+    "currentPassword": "Enter your current password",
+    "newPassword": "Enter a new password",
+    "confirmPassword": "Enter the new password again"
+  }
+}

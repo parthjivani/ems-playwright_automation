@@ -1,0 +1,23 @@
+{
+  "name": "myzoi-playwright-test",
+  "version": "1.0.0",
+  "description": "Playwright + Page Object Model UI tests for the Employee Management System",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "playwright test --project=chromium --project=chromium-authenticated",
+    "test:all": "playwright test",
+    "test:company":"playwright test --project=company",
+    "test:employee": "playwright test --project=employee --no-deps",
+    "test:e2e": "playwright test --project=employee",
+    "test:headed": "npm test -- --headed",
+    "test:debug": "npm test -- --debug",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report playwright-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "dotenv": "^18.0.10"
+  }
+}
