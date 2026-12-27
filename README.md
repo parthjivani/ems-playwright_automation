@@ -1,75 +1,158 @@
-# EMS UI Automation
+<div align="center">
 
-Playwright + JavaScript tests for the Employee Management System, built with the Page Object Model.
+# 🎭 EMS UI Automation
 
-## Tests
+**End-to-end UI tests for the Employee Management System**
 
-All specs are in `tests/`, numbered in execution order. `npm run test:all` runs them all.
+![Playwright](https://img.shields.io/badge/Playwright-1.66-2EAD33?logo=playwright&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-CommonJS-F7DF1E?logo=javascript&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-LTS-339933?logo=nodedotjs&logoColor=white)
+![Pattern](https://img.shields.io/badge/Pattern-Page%20Object%20Model-6E40C9)
+![Tests](https://img.shields.io/badge/Tests-23-0A7BBB)
 
-| File | Covers | Tests | Changes data |
-|---|---|---|---|
-| `01-login.spec.js` | Login page, validation, rejected logins, access control | 9 | No |
-| `02-session.auth.spec.js` | Signed-in session, reload, sign out | 3 | No |
-| `03-companies.auth.spec.js` | Companies list, search, filters, details, edit form | 5 | No |
-| `04-forms.auth.spec.js` | Add company and change password forms | 4 | No |
-| `05-create-company.spec.js` | Admin creates a company, stores its credentials, signs out | 1 | **Creates a company** |
-| `06-create-employee.spec.js` | Company administrator replaces the temporary password, adds an employee, signs out | 1 | **Creates an employee** |
+[Quick start](#-quick-start) •
+[Test suite](#-test-suite) •
+[Commands](#-commands) •
+[Structure](#-project-structure) •
+[Security](#-credentials-and-reports)
 
-Negative tests are tagged `@negative` and run with the rest. Created records are not removed.
-Below, Test 1 is `05-create-company` and Test 2 is `06-create-employee`.
+</div>
 
-## Setup
+---
 
-Requires Node.js (LTS).
+## ✨ Highlights
+
+| | |
+|---|---|
+| 🧱 **Page Object Model** | Screen classes hold the locators; workflow classes combine them |
+| 🛡️ **Safe read-only checks** | Signed-in tests abort any request that would modify data |
+| 🔗 **End-to-end flow** | Create a company, then sign in as its administrator and add an employee |
+| 🎲 **Unique test data** | Generated per run, with random passwords; companies are prefixed `QA-Auto` |
+| 🙈 **Password redaction** | A custom reporter masks passwords in the HTML report (not in traces) |
+| 📸 **Failure evidence** | Screenshot, video and trace are kept for failed runs (no trace for signed-in read-only tests) |
+
+## 🚀 Quick start
+
+Requires [Node.js](https://nodejs.org) (LTS).
 
 ```bash
+# 1. Install
+git clone https://github.com/parthjivani/ems-playwright_automation.git
+cd ems-playwright_automation
 npm install
 npx playwright install chromium
+
+# 2. Configure
+cp .env.example .env      # then fill in ADMIN_EMAIL and ADMIN_PASSWORD
+
+# 3. Run the read-only checks
+npm test
+npm run report
 ```
 
-Copy `.env.example` to `.env` and fill it in.
+### ⚙️ Configuration
+
+Set these in `.env` (git-ignored). Use a dedicated test account.
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | System Administrator account | none: signed-in read-only tests are skipped, Test 1 fails |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | System Administrator account | None: signed-in read-only tests are skipped and company creation fails |
 | `BASE_URL` | Target environment | `https://ems-production-2a7258b4.up.railway.app` |
-| `HEADLESS` | `false` shows the browser | headless |
-| `BROWSER_CHANNEL` | `chrome` uses the installed Google Chrome | bundled Chromium |
+| `HEADLESS` | `false` shows the browser | Headless |
+| `BROWSER_CHANNEL` | `chrome` uses the installed Google Chrome | Bundled Chromium |
 
-## Running
+## 🧪 Test suite
+
+Specs live in [tests/](tests/) and are numbered in execution order. One worker keeps that order.
+
+| Spec | Covers | Tests | Playwright project | Data |
+|---|---|:-:|---|:-:|
+| `01-login` | Login page, validation, rejected logins, access control | 9 | `chromium` | 🟢 Read-only |
+| `02-session.auth` | Signed-in session, reload, sign out | 3 | `chromium-authenticated` | 🟢 Read-only |
+| `03-companies.auth` | Companies list, search, filters, details, edit form | 5 | `chromium-authenticated` | 🟢 Read-only |
+| `04-forms.auth` | Add company and change password forms | 4 | `chromium-authenticated` | 🟢 Read-only |
+| `05-create-company` | Admin creates a company, stores its credentials, signs out | 1 | `company` | 🔴 Creates |
+| `06-create-employee` | Company administrator signs in, adds an employee, signs out | 1 | `employee` | 🔴 Creates |
+
+Negative tests are tagged `@negative`. Read-only projects retry once; data-creating projects never retry.
+
+> [!WARNING]
+> `05` and `06` create **real records** in the target environment, and they are **not removed**.
+
+### 🔄 End-to-end flow
+
+```mermaid
+flowchart LR
+    A([Admin signs in]) --> B[Create company]
+    B --> C[(companyData.json)]
+    C --> D([Company admin signs in])
+    D --> E[Replace temporary password]
+    E --> F[Add employee]
+    F --> G([Verify and sign out])
+```
+
+The `employee` project depends on `company`, so if company creation fails, the employee test does
+not run. The temporary password is replaced on the first sign-in only.
+
+## 💻 Commands
+
+| Command | What it runs | Data |
+|---|---|:-:|
+| `npm test` | Read-only checks, `01` to `04` | 🟢 |
+| `npm run test:headed` | Read-only checks in a visible browser | 🟢 |
+| `npm run test:debug` | Read-only checks in the step-through debugger | 🟢 |
+| `npm run test:all` | Everything, `01` to `06` | 🔴 |
+| `npm run test:e2e` | `05`, then `06` | 🔴 |
+| `npm run test:company` | `05` only | 🔴 |
+| `npm run test:employee` | `06` only, using the stored company | 🔴 |
+| `npm run test:ui` | Playwright UI mode, all projects available | ⚠️ Depends on selection |
+| `npm run report` | Opens the HTML report | 🟢 |
+
+Run only the negative tests:
 
 ```bash
-npm run test:all        # everything, 01 to 06, CREATES DATA
-npm test                # read-only checks, 01 to 04
-npm run test:e2e        # Test 1 then Test 2
-npm run test:company    # Test 1 only
-npm run test:employee   # Test 2 only, using the stored company
-npm run test:headed     # read-only checks, visible browser
-npm run test:debug      # read-only checks, step-through debugger
-npm run test:ui         # Playwright UI mode
-npm run report          # open the HTML report
+npm test -- --grep @negative
 ```
 
-`test:e2e` orders the tests with a Playwright project dependency: if Test 1 fails, Test 2 does not
-run.
+## 📁 Project structure
 
-## Structure
-
+```text
+.
+├── pages/                  # Page objects
+│   ├── BasePage.js         # Shared actions and assertions
+│   ├── *Page.js            # One class per screen (locators and actions)
+│   ├── AppHeader.js        # Header and navigation
+│   └── CommonPage.js, CompanyPage.js, DashboardPage.js, EmployeePage.js   # Workflows
+├── tests/                  # Specs 01 to 06
+├── utils/
+│   ├── fixtures.js         # Signed-in page with writes blocked
+│   ├── testDataGenerator.js
+│   ├── dataManager.js      # Saves and reads company credentials
+│   ├── redactReporter.js   # Masks passwords in reports
+│   └── testUtils.js
+├── test-data/testData.json # Expected messages and negative scenarios
+├── .claude/skills/         # Claude Code skills
+└── playwright.config.js    # Projects, timeouts, reporters
 ```
-pages/    LoginPage, DashboardPage, CompanyPage, EmployeePage, CommonPage
-          plus the screen classes that hold their locators, and BasePage
-tests/    01 to 06 specs
-utils/    testDataGenerator, dataManager, testUtils, fixtures, redactReporter
-archive/  earlier files, not run
-```
 
-There is no separate dashboard screen: the administrator lands on Companies, a company
-administrator on Employees.
+The application has no separate dashboard screen: a System Administrator lands on **Companies**, and a
+company administrator lands on **Employees**.
 
-## Credentials and reports
+## 🤖 Claude Code skills
 
-- Test 1 writes `test-data/companyData.json` (git-ignored, plain text) and replaces it on each run.
-  Test 2 stores the new password there after the first sign-in.
-- `utils/redactReporter.js` masks passwords in report step titles, errors and text attachments.
-- A failed run keeps a screenshot, video and trace. **The trace contains the typed passwords,
-  including the admin password**, and is embedded in the HTML report. Do not share either.
+| Skill | Use it to |
+|---|---|
+| `/debug-failure` | Find the root cause of a failing or flaky test |
+| `/review-tests` | Review specs and page objects against the framework's conventions |
+| `/commit-push` | Check for secrets, then commit and push |
+
+## 🔐 Credentials and reports
+
+- `05` writes `test-data/companyData.json` (git-ignored, **plain text**) and replaces it on each run.
+  `06` stores the new password there after the first sign-in.
+- [utils/redactReporter.js](utils/redactReporter.js) masks passwords in report step titles, errors and
+  text attachments.
+
+> [!CAUTION]
+> A trace from a failed `05` or `06` run **contains the typed passwords, including the admin
+> password**, and is embedded in the HTML report. Do not share traces or reports.
