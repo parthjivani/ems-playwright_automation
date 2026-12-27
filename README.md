@@ -160,6 +160,7 @@ company administrator lands on **Employees**.
 
 | Skill | Use it to |
 |---|---|
+| `/create-test` | Add a new test case that follows the framework's conventions |
 | `/debug-failure` | Find the root cause of a failing or flaky test |
 | `/review-tests` | Review specs and page objects against the framework's conventions |
 | `/commit-push` | Check for secrets, then commit and push |
