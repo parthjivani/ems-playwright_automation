@@ -4,6 +4,8 @@
 
 **End-to-end UI tests for the Employee Management System**
 
+[![Playwright tests](https://github.com/parthjivani/ems-playwright_automation/actions/workflows/playwright.yml/badge.svg)](https://github.com/parthjivani/ems-playwright_automation/actions/workflows/playwright.yml)
+
 ![Playwright](https://img.shields.io/badge/Playwright-1.66-2EAD33?logo=playwright&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-CommonJS-F7DF1E?logo=javascript&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-LTS-339933?logo=nodedotjs&logoColor=white)
@@ -113,6 +115,22 @@ Run only the negative tests:
 ```bash
 npm test -- --grep @negative
 ```
+
+## ⚡ Continuous integration
+
+[.github/workflows/playwright.yml](.github/workflows/playwright.yml) runs the tests on GitHub Actions.
+
+| Trigger | Runs |
+|---|---|
+| Push or pull request to `main` | 🟢 Read-only checks |
+| **Actions** → **Playwright tests** → **Run workflow** | 🟢 Read-only checks, or 🔴 all tests if you choose `all` |
+
+Under **Settings** → **Secrets and variables** → **Actions**, add the secrets `ADMIN_EMAIL` and
+`ADMIN_PASSWORD`. The variable `BASE_URL` is optional. Pull requests from forks get no secrets, so their
+signed-in tests are skipped.
+
+While the repository is public, the HTML report is uploaded only if you tick **Upload the HTML report**
+on a manual run. It can show the admin email and data from the application.
 
 ## 📁 Project structure
 

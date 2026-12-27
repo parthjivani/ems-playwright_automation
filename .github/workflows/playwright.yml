@@ -1,0 +1,75 @@
+name: Playwright tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: '"all" also CREATES a company and an employee that are not removed'
+        type: choice
+        options: [read-only, all]
+        default: read-only
+      upload_report:
+        description: Upload the HTML report (downloadable by anyone who can see a public repository)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# The tests share one live environment, so only one run executes at a time.
+concurrency:
+  group: playwright-environment
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      BASE_URL: ${{ vars.BASE_URL }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      # Without this, the signed-in tests are skipped and the run still passes.
+      # Pull requests from forks get no secrets, so they are exempt.
+      - name: Check that the admin secrets are set
+        if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
+        run: |
+          if [ -z "$ADMIN_EMAIL" ] || [ -z "$ADMIN_PASSWORD" ]; then
+            echo "::error::Add the ADMIN_EMAIL and ADMIN_PASSWORD repository secrets."
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - name: Run read-only tests
+        if: inputs.suite != 'all'
+        run: npm test
+
+      # Tracing is off because a trace stores the typed passwords.
+      - name: Run all tests (creates data)
+        if: inputs.suite == 'all'
+        run: npm run test:all -- --trace=off
+
+      - name: Upload the HTML report
+        if: ${{ !cancelled() && (github.event.repository.private || inputs.upload_report) }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
