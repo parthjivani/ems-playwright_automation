@@ -20,6 +20,7 @@
   "titles": { "companies": "Companies - EMS" },
   "companyColumns": ["Name", "Email", "Status", "Added"],
   "unmatchedSearch": "zzz-no-such-company-zzz",
+  "unmatchedEmail": "qa.no-such-company@example.com",
   "addCompanyErrors": {
     "companyName": "Company name is required",
     "companyEmail": "Company email is required",

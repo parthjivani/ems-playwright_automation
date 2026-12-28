@@ -15,6 +15,8 @@ class CompaniesPage extends BasePage {
     this.emptyMessage = page.getByText('No companies match your search.');
     this.table = page.getByRole('table', { name: 'Companies' });
     this.rows = this.table.locator('tbody tr');
+    // Second column: Name, Email, Status, Added.
+    this.emailCells = this.rows.locator('td:nth-child(2)');
     this.firstCompanyLink = this.rows.first().getByRole('link');
   }
 
