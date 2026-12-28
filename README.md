@@ -10,7 +10,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-CommonJS-F7DF1E?logo=javascript&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-LTS-339933?logo=nodedotjs&logoColor=white)
 ![Pattern](https://img.shields.io/badge/Pattern-Page%20Object%20Model-6E40C9)
-![Tests](https://img.shields.io/badge/Tests-27-0A7BBB)
+![Tests](https://img.shields.io/badge/Tests-23-0A7BBB)
 
 [Quick start](#-quick-start) •
 [Test suite](#-test-suite) •
@@ -75,7 +75,6 @@ Specs live in [tests/](tests/) and are numbered in execution order. One worker k
 | `04-forms.auth` | Add company and change password forms | 4 | `chromium-authenticated` | 🟢 Read-only |
 | `05-create-company` | Admin creates a company, stores its credentials, signs out | 1 | `company` | 🔴 Creates |
 | `06-create-employee` | Company administrator signs in, adds an employee, signs out | 1 | `employee` | 🔴 Creates |
-| `07-company-search.auth` | Company search by email: full, partial, letter case, no match | 4 | `chromium-authenticated` | 🟢 Read-only |
 
 Negative tests are tagged `@negative`. Read-only projects retry once; data-creating projects never retry.
 
@@ -101,10 +100,10 @@ not run. The temporary password is replaced on the first sign-in only.
 
 | Command | What it runs | Data |
 |---|---|:-:|
-| `npm test` | Read-only checks, `01` to `04` and `07` | 🟢 |
+| `npm test` | Read-only checks, `01` to `04` | 🟢 |
 | `npm run test:headed` | Read-only checks in a visible browser | 🟢 |
 | `npm run test:debug` | Read-only checks in the step-through debugger | 🟢 |
-| `npm run test:all` | Everything, `01` to `07` | 🔴 |
+| `npm run test:all` | Everything, `01` to `06` | 🔴 |
 | `npm run test:e2e` | `05`, then `06` | 🔴 |
 | `npm run test:company` | `05` only | 🔴 |
 | `npm run test:employee` | `06` only, using the stored company | 🔴 |
@@ -142,7 +141,7 @@ on a manual run. It can show the admin email and data from the application.
 │   ├── *Page.js            # One class per screen (locators and actions)
 │   ├── AppHeader.js        # Header and navigation
 │   └── CommonPage.js, CompanyPage.js, DashboardPage.js, EmployeePage.js   # Workflows
-├── tests/                  # Specs 01 to 07
+├── tests/                  # Specs 01 to 06
 ├── utils/
 │   ├── fixtures.js         # Signed-in page with writes blocked
 │   ├── testDataGenerator.js
