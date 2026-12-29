@@ -45,4 +45,8 @@ describes an older version of the app, so do not take locators, URLs or page flo
 - If the app itself is broken or a feature is missing, stop and say exactly what is wrong. Do not work
   around it.
 - Do not add tests that were not requested, change CI, or commit or push unless asked.
+- Once `npm test` passes, replace `README.md` with a fresh one written from the current tests: what each
+  spec covers and whether it creates data, setup and `.env` values, commands, project structure and what
+  CI runs. Carry nothing over from the old README without checking it against the code, and include no
+  passwords. Do not write it while any test is failing.
 - Finish with the actual test results, the files created and a one-line explanation of each test.
