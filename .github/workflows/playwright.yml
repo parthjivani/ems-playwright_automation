@@ -35,6 +35,7 @@ jobs:
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
       BASE_URL: ${{ secrets.BASE_URL }}
+      COMPANY_NAME: ${{ secrets.COMPANY_NAME }}
       COMPANY_EMAIL: ${{ secrets.COMPANY_EMAIL }}
       COMPANY_PASSWORD: ${{ secrets.COMPANY_PASSWORD }}
 
@@ -49,8 +50,8 @@ jobs:
       - name: Check that the settings are present
         run: |
           if [ -z "$ADMIN_EMAIL" ] || [ -z "$ADMIN_PASSWORD" ] || [ -z "$BASE_URL" ] ||
-            [ -z "$COMPANY_EMAIL" ] || [ -z "$COMPANY_PASSWORD" ]; then
-            echo "::error::Add the BASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD, COMPANY_EMAIL and COMPANY_PASSWORD repository secrets."
+            [ -z "$COMPANY_NAME" ] || [ -z "$COMPANY_EMAIL" ] || [ -z "$COMPANY_PASSWORD" ]; then
+            echo "::error::Add the BASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD, COMPANY_NAME, COMPANY_EMAIL and COMPANY_PASSWORD repository secrets."
             exit 1
           fi
 

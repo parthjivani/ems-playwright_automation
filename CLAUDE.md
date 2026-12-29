@@ -1,7 +1,7 @@
 # Playwright UI test framework
 
-The user gives a URL, admin and company administrator credentials, and a list of test cases. Build only the page objects, utilities
-and specs those test cases need, then run them against the live app.
+The user gives a list of test cases. The URL and credentials are already in `.env`. Build only the page
+objects, utilities and specs those test cases need, then run them against the live app.
 
 If this file conflicts with `README.md` or a skill in `.claude/skills/`, follow this file. The README
 describes an older version of the app, so do not take locators, URLs or page flows from it.
@@ -26,9 +26,10 @@ describes an older version of the app, so do not take locators, URLs or page flo
   `@example.com`, such as `admin.bluepeak4821@example.com`.
 - `tests/`: one numbered spec per test case. Use `test.step` for each stage and Playwright's auto-waiting
   assertions. Do not use fixed waits.
-- `.env` (git-ignored): save the values from the prompt as `BASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`,
-  `COMPANY_EMAIL` and `COMPANY_PASSWORD`, with `HEADLESS=false`. Never put a password in code, print it or commit it. Fail with a clear message
-  if a value is missing.
+- `.env` (git-ignored): the user creates it with `BASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`,
+  `COMPANY_NAME`, `COMPANY_EMAIL`, `COMPANY_PASSWORD` and `HEADLESS`. Do not create, edit, open or print it; load it
+  with `dotenv` in scripts, including inspection scripts. Never put a password in code or commit it. Fail
+  with a clear message if a value is missing, and ask the user to add it.
 - `playwright.config.js` and `package.json` are left over from the older version. Update them before the
   first run:
   - Config: a single `chromium` project that runs every spec, 1 worker, 0 retries, 90s timeout, list and
