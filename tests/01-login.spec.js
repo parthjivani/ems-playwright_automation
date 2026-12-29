@@ -23,7 +23,7 @@ test.describe('Login page', () => {
   test('displays all elements with the expected input types', async () => {
     await loginPage.expectAllElementsDisplayed();
     await expect(loginPage.emailInput).toHaveAttribute('type', 'email');
-    await expect(loginPage.emailInput).toHaveAttribute('autocomplete', 'pass');
+    await expect(loginPage.emailInput).toHaveAttribute('autocomplete', 'username');
     await expect(loginPage.passwordInput).toHaveAttribute('type', 'password');
     await expect(loginPage.passwordInput).toHaveAttribute('autocomplete', 'current-password');
     await expect(loginPage.errorAlert).toHaveCount(0);
