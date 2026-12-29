@@ -20,8 +20,10 @@ describes an older version of the app, so do not take locators, URLs or page flo
 
 - JavaScript (CommonJS), `@playwright/test`, `dotenv`, Page Object Model, Chromium only.
 - `pages/`: a `BasePage` and one class per screen. Keep all locators here, not in the specs.
-- `utils/`: a generator for unique test data. Company names start with `QA-Auto` and emails use
-  `@example.com`.
+- `utils/`: a generator for unique, realistic test data. Company names read like real businesses with a
+  short number to keep them unique, such as `Bluepeak Technologies 4821`, not timestamps or random
+  hashes. Employees get ordinary person names. Emails are readable, match the name and use
+  `@example.com`, such as `admin.bluepeak4821@example.com`.
 - `tests/`: one numbered spec per test case. Use `test.step` for each stage and Playwright's auto-waiting
   assertions. Do not use fixed waits.
 - `.env` (git-ignored): save the values from the prompt as `BASE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`,
