@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: '"all" also CREATES a company that is not removed'
+        description: '"all" also CREATES an employee that is not removed'
         type: choice
         options: [read-only, all]
         default: read-only
@@ -35,6 +35,8 @@ jobs:
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
       BASE_URL: ${{ secrets.BASE_URL }}
+      COMPANY_EMAIL: ${{ secrets.COMPANY_EMAIL }}
+      COMPANY_PASSWORD: ${{ secrets.COMPANY_PASSWORD }}
 
     steps:
       - uses: actions/checkout@v7
@@ -46,8 +48,9 @@ jobs:
 
       - name: Check that the settings are present
         run: |
-          if [ -z "$ADMIN_EMAIL" ] || [ -z "$ADMIN_PASSWORD" ] || [ -z "$BASE_URL" ]; then
-            echo "::error::Add the ADMIN_EMAIL, ADMIN_PASSWORD and BASE_URL repository secrets."
+          if [ -z "$ADMIN_EMAIL" ] || [ -z "$ADMIN_PASSWORD" ] || [ -z "$BASE_URL" ] ||
+            [ -z "$COMPANY_EMAIL" ] || [ -z "$COMPANY_PASSWORD" ]; then
+            echo "::error::Add the BASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD, COMPANY_EMAIL and COMPANY_PASSWORD repository secrets."
             exit 1
           fi
 
@@ -59,7 +62,7 @@ jobs:
       # so a new spec is not run here until someone adds it.
       - name: Run read-only tests
         if: inputs.suite != 'all'
-        run: npx playwright test tests/01-login.spec.js
+        run: npx playwright test tests/01-verify-company.spec.js
 
       # Only reachable from a manual run.
       - name: Run all tests (creates data)

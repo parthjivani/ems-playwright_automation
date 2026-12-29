@@ -1,6 +1,6 @@
 # Playwright UI test framework
 
-The user gives a URL, admin credentials and a list of test cases. Build only the page objects, utilities
+The user gives a URL, admin and company administrator credentials, and a list of test cases. Build only the page objects, utilities
 and specs those test cases need, then run them against the live app.
 
 If this file conflicts with `README.md` or a skill in `.claude/skills/`, follow this file. The README
@@ -26,8 +26,8 @@ describes an older version of the app, so do not take locators, URLs or page flo
   `@example.com`, such as `admin.bluepeak4821@example.com`.
 - `tests/`: one numbered spec per test case. Use `test.step` for each stage and Playwright's auto-waiting
   assertions. Do not use fixed waits.
-- `.env` (git-ignored): save the values from the prompt as `BASE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`,
-  with `HEADLESS=false`. Never put the password in code, print it or commit it. Fail with a clear message
+- `.env` (git-ignored): save the values from the prompt as `BASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`,
+  `COMPANY_EMAIL` and `COMPANY_PASSWORD`, with `HEADLESS=false`. Never put a password in code, print it or commit it. Fail with a clear message
   if a value is missing.
 - `playwright.config.js` and `package.json` are left over from the older version. Update them before the
   first run:
