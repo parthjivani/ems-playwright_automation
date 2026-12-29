@@ -2,13 +2,13 @@ name: Playwright tests
 
 on:
   push:
-    branches: [main, demo]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
     inputs:
       suite:
-        description: '"all" also CREATES an employee that is not removed'
+        description: '"all" also CREATES a company and an employee that are not removed'
         type: choice
         options: [read-only, all]
         default: read-only
@@ -27,17 +27,14 @@ concurrency:
 
 jobs:
   test:
-    # Pull requests from forks get no secrets, so the tests cannot run for them.
-    if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-      BASE_URL: ${{ secrets.BASE_URL }}
-      COMPANY_NAME: ${{ secrets.COMPANY_NAME }}
-      COMPANY_EMAIL: ${{ secrets.COMPANY_EMAIL }}
-      COMPANY_PASSWORD: ${{ secrets.COMPANY_PASSWORD }}
+      # Optional variable: when unset, playwright.config.js uses its default.
+      # Read through JSON so the editor does not warn when the variable is not defined.
+      BASE_URL: ${{ fromJSON(toJSON(vars)).BASE_URL }}
 
     steps:
       - uses: actions/checkout@v7
@@ -47,11 +44,13 @@ jobs:
           node-version: lts/*
           cache: npm
 
-      - name: Check that the settings are present
+      # Without this, the signed-in tests are skipped and the run still passes.
+      # Pull requests from forks get no secrets, so they are exempt.
+      - name: Check that the admin secrets are set
+        if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
         run: |
-          if [ -z "$ADMIN_EMAIL" ] || [ -z "$ADMIN_PASSWORD" ] || [ -z "$BASE_URL" ] ||
-            [ -z "$COMPANY_NAME" ] || [ -z "$COMPANY_EMAIL" ] || [ -z "$COMPANY_PASSWORD" ]; then
-            echo "::error::Add the BASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD, COMPANY_NAME, COMPANY_EMAIL and COMPANY_PASSWORD repository secrets."
+          if [ -z "$ADMIN_EMAIL" ] || [ -z "$ADMIN_PASSWORD" ]; then
+            echo "::error::Add the ADMIN_EMAIL and ADMIN_PASSWORD repository secrets."
             exit 1
           fi
 
@@ -59,16 +58,14 @@ jobs:
 
       - run: npx playwright install --with-deps chromium
 
-      # Push and pull request runs must not create data. Specs are listed one by one,
-      # so a new spec is not run here until someone adds it.
       - name: Run read-only tests
         if: inputs.suite != 'all'
-        run: npx playwright test tests/01-verify-company.spec.js
+        run: npm test
 
-      # Only reachable from a manual run.
+      # Tracing is off because a trace stores the typed passwords.
       - name: Run all tests (creates data)
         if: inputs.suite == 'all'
-        run: npm test
+        run: npm run test:all -- --trace=off
 
       - name: Upload the HTML report
         if: ${{ !cancelled() && (github.event.repository.private || inputs.upload_report) }}
