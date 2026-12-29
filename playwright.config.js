@@ -50,15 +50,15 @@ module.exports = defineConfig({
     // Company then employee. Both create real data, so no retries.
     {
       name: 'company',
-      testMatch: /05-create-company\.spec\.js/,
+      testMatch: /\d+-create-company\.spec\.js/,
       retries: 0,
       timeout: 90_000,
       use: { ...devices['Desktop Chrome'] },
     },
     {
-      // The dependency runs 05 first and skips this project if it fails.
+      // The dependency creates the company first and skips this project if it fails.
       name: 'employee',
-      testMatch: /06-create-employee\.spec\.js/,
+      testMatch: /\d+-create-employee\.spec\.js/,
       dependencies: ['company'],
       retries: 0,
       timeout: 90_000,
