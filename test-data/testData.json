@@ -18,7 +18,7 @@
   ],
   "protectedRoute": "/employees",
   "titles": { "companies": "Companies - EMS" },
-  "companyColumns": ["Name", "Email", "Status", "Added"],
+  "companyColumns": ["Company", "Status", "Added"],
   "unmatchedSearch": "zzz-no-such-company-zzz",
   "addCompanyErrors": {
     "companyName": "Company name is required",

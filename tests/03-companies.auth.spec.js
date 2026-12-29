@@ -15,6 +15,8 @@ test.describe('Companies list', () => {
 
   test('shows the expected columns and controls', async () => {
     await expect(companies.table.locator('thead th')).toHaveText(data.companyColumns);
+    // The email is listed under the company name, not in its own column.
+    await expect(companies.rows.first()).toContainText(/\S+@\S+/);
     for (const control of [companies.searchInput, companies.statusSelect, companies.searchButton, companies.addCompanyLink]) {
       await companies.expectVisible(control);
     }
