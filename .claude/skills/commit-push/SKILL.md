@@ -1,6 +1,6 @@
 ---
 name: commit-push
-description: Commit the current changes in this EMS framework and push them to the existing GitHub repository, after checking that no secrets are included. Use when the user asks to commit, push, save or upload their code.
+description: Commit the current changes in this test framework and push them to the existing GitHub repository, after checking that no secrets are included. Use when the user asks to commit, push, save or upload their code.
 ---
 
 # Commit and push
@@ -10,9 +10,8 @@ commit, stop after step 5.
 
 ## Safety rules
 
-- Never commit `.env`, `test-data/companyData.json`, reports, traces, screenshots or videos. Never use
-  `git add -f`.
-- Never print `.env`, the stored credentials or a matched secret. Report the file name only.
+- Never commit `.env`, reports, traces, screenshots or videos. Never use `git add -f`.
+- Never open or print `.env`, or print a matched secret. Report the file name only.
 - Never use `--force`, `reset --hard`, `--amend` on a pushed commit or `--no-verify` unless the user asks.
 - Do not add, change or remove remotes. Do not change Git settings without asking.
 
@@ -24,21 +23,26 @@ commit, stop after step 5.
    ask the user for the repository.
 3. **Stage** the files that belong to this change, by name. Ask about any file that looks unrelated,
    temporary or unexpected.
-4. **Check the staged changes for secrets.** It must print `0`; otherwise unstage, and tell the user.
+4. **Check the staged changes for secrets**, from the project root. It loads `.env` with `dotenv` and
+   prints only file names and a count. It must print `0`; otherwise unstage, and tell the user. If it
+   fails to run, do not commit; install the dependencies and run it again.
 
    ```powershell
-   $diff = git diff --cached | Out-String
-   $values = @()
-   if (Test-Path .env) {
-     $values += Get-Content .env | Where-Object { $_ -match '^\s*\w*(EMAIL|PASSWORD|TOKEN|SECRET)\s*=' } |
-       ForEach-Object { ($_ -split '=', 2)[1].Trim().Trim('"', "'") }
-   }
-   if (Test-Path test-data/companyData.json) {
-     $values += (Get-Content test-data/companyData.json -Raw | ConvertFrom-Json).password
-   }
-   $hits = @($values | Where-Object { $_ -and $diff.Contains($_) }).Count
-   $hits += [regex]::Matches($diff, 'Qa![0-9a-f]{24}!').Count
-   $hits
+   @'
+   const { execFileSync } = require('child_process');
+   const env = {};
+   require('dotenv').config({ processEnv: env, quiet: true });
+   const secrets = Object.entries(env)
+     .filter(([key, value]) => /(EMAIL|PASSWORD|TOKEN|SECRET)$/.test(key) && value)
+     .map(([, value]) => value);
+   const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1e8 });
+   const hits = git('diff', '--cached', '--name-only', '-z').split('\0').filter(Boolean).filter((file) => {
+     const diff = git('diff', '--cached', '--', file);
+     return secrets.some((secret) => diff.includes(secret));
+   });
+   hits.forEach((file) => console.log(file));
+   console.log(hits.length);
+   '@ | node -
    ```
 
 5. **Commit** with a short message in the imperative mood that says what changed, for example
@@ -49,4 +53,4 @@ commit, stop after step 5.
    fails, ask the user to sign in to GitHub; never ask for a password or token in the chat.
 7. **Report** the branch, the commit hash, the files included and whether the push succeeded.
 
-Do not run tests as part of this skill: `05` and `06` create real data.
+Do not run tests as part of this skill: they can create real data.

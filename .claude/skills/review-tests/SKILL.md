@@ -1,6 +1,6 @@
 ---
 name: review-tests
-description: Review Playwright specs, page objects and utilities in this EMS framework against its conventions. Use when the user asks to review tests or page objects, or wants a check on newly added or changed test code.
+description: Review Playwright specs, page objects and utilities in this framework against its conventions. Use when the user asks to review tests or page objects, or wants a check on newly added or changed test code.
 ---
 
 # Review test code
@@ -8,28 +8,24 @@ description: Review Playwright specs, page objects and utilities in this EMS fra
 Review the files the user names. If none are named, review `tests/`, `pages/`, `utils/` and
 `playwright.config.js`. Read the code only: do not run tests, and do not edit unless asked.
 
+The conventions are in `CLAUDE.md`. Check the code against it, and against the points below.
+
 ## Checklist
 
 **Is the test run at all**
-- Each spec matches a `testMatch` in `playwright.config.js`. A file that matches none never runs and
-  raises no error.
+- The single `chromium` project picks up every spec.
 - No `test.only`, and no unexplained `test.skip` or `test.fixme`.
 
-**Data safety**
-- Signed-in read-only specs are named `*.auth.spec.js` and use `signedInPage`.
-- Specs that write data are in their own project with `retries: 0`.
-- Created records come from `utils/testDataGenerator.js` so they can be identified.
-- Read-only specs never click controls that change data, such as "Disable company" or
-  "Reset administrator password".
-
-**Secrets**
-- Credentials come from `.env` or `utils/dataManager.js`, never from literals.
-- Assertions and error messages cannot print a password.
-- `redactReporter.js` stays first in the reporter list and covers any new kind of secret.
+**Data safety and secrets**
+- Created data is unique and comes from the generator in `utils/`.
+- No test edits or deletes existing records, or creates a company.
+- Settings come from `.env` through `dotenv`, never from literals, and a missing value fails with a
+  clear message.
+- Assertions, step titles and error messages cannot print a password.
 
 **Reliability**
 - No `waitForTimeout` or `networkidle`.
-- Role and label locators; no generated ids, XPath or long CSS chains.
+- Locators are in `pages/`, preferably by role or label; no generated ids or XPath.
 - Web-first assertions (`await expect(locator)...`), not a one-time read followed by a check.
 - Every Playwright call that returns a promise is awaited.
 - Response waits are registered before the action that triggers them.
@@ -38,12 +34,10 @@ Review the files the user names. If none are named, review `tests/`, `pages/`, `
 **Assertion strength**
 - Each test would fail if the feature broke. Watch for assertions that pass on an empty list or an
   unchanged page.
-- Negative tests are tagged `@negative`.
 
-**Structure**
-- Locators live in screen classes that extend `BasePage`; workflow classes combine them.
-- Messages and fixed test data live in `test-data/testData.json`.
-- `README.md` matches the specs, scripts and variables.
+**Consistency**
+- If `README.md` has been rewritten for the current tests, it matches the specs, scripts and
+  variables.
 
 ## Report
 
